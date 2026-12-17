@@ -10,7 +10,6 @@ from __future__ import annotations
 from functools import partial
 
 import numpy as np
-from pyod.models.ecod import ECOD
 
 from .inference import _noise_levels, validate_data
 
@@ -325,6 +324,10 @@ def detect_outliers_ecod(N: np.ndarray, factor: float = 3.5) -> np.ndarray:
         residual[i] = N[i] - win.mean()
     d = np.diff(N, prepend=N[0])
     X = np.column_stack([np.abs(residual), N, d])
+
+    # imported here: pyod (and scikit-learn) take most of the import time of
+    # growthcurves and are only needed for ECOD
+    from pyod.models.ecod import ECOD
 
     clf = ECOD()
     clf.fit(X)
